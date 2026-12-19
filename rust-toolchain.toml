@@ -1,0 +1,6 @@
+# Pinned so CI, the published .deb and local builds use the same compiler (and
+# the same clippy lints, which CI treats as errors). Bump deliberately.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

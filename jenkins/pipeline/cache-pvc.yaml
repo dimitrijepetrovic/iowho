@@ -1,0 +1,25 @@
+# Build cache for the iowho pipeline: the Rust toolchain, the crates.io
+# registry, cargo's target directory and apt's downloaded packages. Without it
+# every build installs the toolchain and compiles every dependency from scratch.
+#
+# RWO Longhorn claim (3 replicas), like rusty-sync-build-cache: a build can land
+# on either agent node and the cache follows it. RWO still means one node at a
+# time, so disableConcurrentBuilds() in the Jenkinsfile matters.
+#
+#   kubectl apply -f jenkins/pipeline/cache-pvc.yaml
+#
+# To start the cache over, delete the claim and re-apply this file.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: iowho-build-cache
+  namespace: jenkins
+  labels:
+    app: iowho-build
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi

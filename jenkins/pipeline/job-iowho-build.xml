@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Job config for `iowho-build`.
+
+  Push it to Jenkins with:
+    curl -u "$JUSER:$TOKEN" -H 'Content-Type: application/xml' \
+      [at]job-iowho-build.xml \
+      'https://jenkins.jenkins.svc.home.k8s/createItem?name=iowho-build'
+  and update an existing job by POSTing the same file to
+  '.../job/iowho-build/config.xml'.
+  (the curl data flag is written [at] above on purpose: an XML comment may not
+  contain a double hyphen, and the real flag has one. Jenkins answers HTTP 500
+  on a comment that breaks that rule.)
+
+  Builds */master, and publishes the iowho .deb for Ubuntu 26.04 to the Nexus
+  apt-hosted repository on every build. See jenkins/pipeline/README.md.
+-->
+<flow-definition plugin="workflow-job">
+  <description>Lint, test, build and publish the iowho .deb (Ubuntu 26.04, amd64) to Nexus apt-hosted on every push to master. See Jenkinsfile and jenkins/pipeline/README.md.</description>
+  <keepDependencies>false</keepDependencies>
+  <properties>
+    <!-- Gogs sends the push webhook for every branch, and this job always
+         checks out master: without the filter, pushing a feature branch
+         rebuilds (and tries to republish) master. -->
+    <org.jenkinsci.plugins.gogs.GogsProjectProperty plugin="gogs-webhook">
+      <gogsUsePayload>false</gogsUsePayload>
+      <gogsBranchFilter>master</gogsBranchFilter>
+    </org.jenkinsci.plugins.gogs.GogsProjectProperty>
+  </properties>
+  <definition class="org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition" plugin="workflow-cps">
+    <scm class="hudson.plugins.git.GitSCM" plugin="git">
+      <configVersion>2</configVersion>
+      <userRemoteConfigs>
+        <hudson.plugins.git.UserRemoteConfig>
+          <url>ssh://git@gogs.gogs.svc.home.k8s/rust/iowho.git</url>
+          <credentialsId>gogs-deploy-key</credentialsId>
+        </hudson.plugins.git.UserRemoteConfig>
+      </userRemoteConfigs>
+      <branches>
+        <hudson.plugins.git.BranchSpec><name>*/master</name></hudson.plugins.git.BranchSpec>
+      </branches>
+      <doGenerateSubmoduleConfigurations>false</doGenerateSubmoduleConfigurations>
+      <submoduleCfg class="empty-list"/>
+      <extensions/>
+    </scm>
+    <scriptPath>Jenkinsfile</scriptPath>
+    <lightweight>false</lightweight>
+  </definition>
+  <disabled>false</disabled>
+</flow-definition>
