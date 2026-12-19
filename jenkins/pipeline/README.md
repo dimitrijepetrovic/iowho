@@ -69,7 +69,8 @@ Bootstrap runs `cargo clean` once the target directory passes 6 GiB.
 ## Setup
 
 `$JUSER` and `$TOKEN` are a Jenkins user and an API token. The admin token is
-in Akeyless at `/misc/jenkins/api-token`.
+in Akeyless at `/misc/jenkins/api-token`, stored as JSON with `username` and
+`password` fields (the token).
 
 1. **The build cache:** `kubectl apply -f jenkins/pipeline/cache-pvc.yaml`
 2. **The job:**
